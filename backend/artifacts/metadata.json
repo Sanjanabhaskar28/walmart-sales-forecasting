@@ -1,0 +1,23 @@
+{
+    "project": "Walmart Sales Forecasting and Demand Prediction",
+    "target_level": "Department-week aggregated across stores",
+    "training_weeks": 114,
+    "validation_weeks": 29,
+    "training_end": "2012-04-06",
+    "validation_start": "2012-04-13",
+    "validation_end": "2012-10-26",
+    "validation_protocol": "rolling one-week-ahead",
+    "holiday_weights": {
+        "holiday": 5,
+        "non_holiday": 1
+    },
+    "primary_metric": "WMAE",
+    "best_model_by_wmae": "SARIMA",
+    "models": [
+        "Seasonal Naive",
+        "Random Forest",
+        "XGBoost",
+        "LSTM",
+        "SARIMA"
+    ]
+}

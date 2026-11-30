@@ -1,67 +1,373 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Walmart Weekly Sales Forecasting Dashboard</title>
+  <title>Walmart | AI Sales Forecasting</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Walmart Weekly Sales Forecasting Dashboard</h1>
-      <p class="subtitle">Multivariate Time Series Forecasting & Operational Inventory Planning</p>
-    </header>
 
-    <div class="controls">
-      <div class="control-group">
-        <label for="storeSelect">Store ID:</label>
-        <select id="storeSelect"></select>
+  <!-- Floating AI forecasting background -->
+  <div class="forecast-background" aria-hidden="true">
+    <div class="floating-card float-one">
+      <span>WEEKLY FORECAST</span>
+      <strong>↗ Demand Analysis</strong>
+      <small>Time-series intelligence</small>
+    </div>
+    <div class="floating-card float-two">
+      <span>MODEL PERFORMANCE</span>
+      <strong>RF · XGB · LSTM</strong>
+      <small>Predictive analytics</small>
+    </div>
+    <div class="floating-card float-three">
+      <span>SALES TREND</span>
+      <strong>∿ Seasonal Patterns</strong>
+      <small>Weekly demand signals</small>
+    </div>
+    <div class="floating-card float-four">
+      <span>AI INSIGHTS</span>
+      <strong>✧ Forecast Intelligence</strong>
+      <small>Data-driven decisions</small>
+    </div>
+    <div class="glow-orb orb-one"></div>
+    <div class="glow-orb orb-two"></div>
+  </div>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">W</div>
+        <div>
+          <h2>Walmart</h2>
+          <span>Sales Intelligence</span>
+        </div>
       </div>
-      <div class="control-group">
-        <label for="deptSelect">Department ID:</label>
-        <select id="deptSelect"></select>
+
+      <nav>
+        <a class="active" href="#overview">◫ Dashboard</a>
+        <a href="#selection">☷ Store & Department</a>
+        <a href="#forecasts">⌁ Forecast Models</a>
+        <a href="#performance">▥ Performance</a>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        Forecasting system
+        <small>Historical dataset · 2010–2012</small>
       </div>
-      <div class="control-group">
-        <label for="modelSelect">Forecasting Model:</label>
-        <select id="modelSelect">
-          <option value="XGBoost">XGBoost Regressor (ML)</option>
-          <option value="Random Forest">Random Forest Regressor (ML)</option>
-          <option value="LSTM Neural Network">LSTM Neural Network (Deep Learning)</option>
-          <option value="SARIMA">SARIMA (Time Series)</option>
-          <option value="Seasonal Naive">Seasonal Naive (Baseline)</option>
-        </select>
-      </div>
-      <button onclick="fetchForecast()">Generate Forecast</button>
-    </div>
+    </aside>
 
-    <div class="card">
-      <h2>Model Evaluation Matrix</h2>
-      <table id="metricsTable">
-        <thead>
-          <tr>
-            <th>Model Category / Name</th>
-            <th>MAE ($)</th>
-            <th>RMSE ($)</th>
-            <th>WMAE ($) (Holiday Weighted)</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
-    </div>
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">WALMART · DATA ANALYTICS</p>
+          <h1>Sales Forecasting Dashboard</h1>
+          <p class="subtitle">Weekly sales prediction and model performance analysis</p>
+        </div>
+        <div class="top-status">
+          <span class="status-dot"></span> System connected
+        </div>
+      </header>
 
-    <div class="card">
-      <h2>Weekly Sales Forecast vs Actuals</h2>
-      <canvas id="salesChart"></canvas>
-    </div>
+      <section class="stats-grid" id="overview">
+        <div class="stat-card">
+          <span>Total Stores</span>
+          <strong>45</strong>
+          <small>Walmart locations</small>
+        </div>
+        <div class="stat-card">
+          <span>Departments</span>
+          <strong>81</strong>
+          <small>Across all stores</small>
+        </div>
+        <div class="stat-card">
+          <span>Historical Weeks</span>
+          <strong>143</strong>
+          <small>2010–2012</small>
+        </div>
+        <div class="stat-card">
+          <span>Forecast Models</span>
+          <strong>05</strong>
+          <small>ML, DL and time series</small>
+        </div>
+      </section>
 
-    <div class="card recommendation-card">
-      <h2>Inventory Stock Recommendation</h2>
-      <p id="recommendationText">Loading inventory recommendation...</p>
-    </div>
+      <!-- Store and department selectors -->
+      <section class="panel selection-panel" id="selection">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">DATA FILTERS</p>
+            <h2>Choose Stores & Departments</h2>
+            <p class="muted">All options are selected by default.</p>
+          </div>
+          <button class="secondary-button" id="resetFilters">Reset selections</button>
+        </div>
+
+        <div class="selection-columns">
+          <div class="selection-box">
+            <div class="selection-heading">
+              <div>
+                <h3>Stores</h3>
+                <span id="storeCount">45 of 45 selected</span>
+              </div>
+              <div class="selection-actions">
+                <button type="button" onclick="selectAll('store')">Select all</button>
+                <button type="button" onclick="clearAll('store')">Clear</button>
+              </div>
+            </div>
+            <input class="search-input" id="storeSearch" placeholder="Search stores...">
+            <div class="checklist" id="storeChecklist"></div>
+            <p class="filter-note">
+              Store-specific forecasts require store-level trained models.
+              Current model predictions are aggregated across all stores.
+            </p>
+          </div>
+
+          <div class="selection-box">
+            <div class="selection-heading">
+              <div>
+                <h3>Departments</h3>
+                <span id="departmentCount">81 of 81 selected</span>
+              </div>
+              <div class="selection-actions">
+                <button type="button" onclick="selectAll('department')">Select all</button>
+                <button type="button" onclick="clearAll('department')">Clear</button>
+              </div>
+            </div>
+            <input class="search-input" id="departmentSearch" placeholder="Search departments...">
+            <div class="checklist" id="departmentChecklist"></div>
+          </div>
+        </div>
+
+        <div class="filter-footer">
+          <p id="selectionSummary">45 stores and 81 departments selected</p>
+          <button class="primary-button" id="applyFilters">Apply selections</button>
+        </div>
+      </section>
+
+      <!-- Individual model charts -->
+      <section class="panel" id="forecasts">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL FORECASTS</p>
+            <h2>Actual vs Predicted Weekly Sales</h2>
+            <p class="muted" id="forecastDescription">
+              Historical validation predictions across selected departments.
+            </p>
+          </div>
+          <div class="model-filter">
+            <label for="modelSelect">Highlight model</label>
+            <select id="modelSelect">
+              <option value="All">All models</option>
+              <option value="Seasonal Naive">Seasonal Naive</option>
+              <option value="Random Forest">Random Forest</option>
+              <option value="XGBoost">XGBoost</option>
+              <option value="LSTM">LSTM</option>
+              <option value="SARIMA">SARIMA</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="loading" class="loading hidden">
+          <div class="spinner"></div>
+          <span>Loading model predictions...</span>
+        </div>
+
+        <div id="errorMessage" class="error-message hidden"></div>
+
+        <div class="model-grid">
+          <article class="chart-card" data-model="Seasonal Naive">
+            <div class="chart-title">
+              <h3>Seasonal Naive</h3><span>Baseline</span>
+            </div>
+            <canvas id="chart-seasonal"></canvas>
+          </article>
+
+          <article class="chart-card" data-model="Random Forest">
+            <div class="chart-title">
+              <h3>Random Forest</h3><span>Ensemble ML</span>
+            </div>
+            <canvas id="chart-rf"></canvas>
+          </article>
+
+          <article class="chart-card" data-model="XGBoost">
+            <div class="chart-title">
+              <h3>XGBoost</h3><span>Gradient boosting</span>
+            </div>
+            <canvas id="chart-xgb"></canvas>
+          </article>
+
+          <article class="chart-card" data-model="LSTM">
+            <div class="chart-title">
+              <h3>LSTM</h3><span>Deep learning</span>
+            </div>
+            <canvas id="chart-lstm"></canvas>
+          </article>
+
+          <article class="chart-card" data-model="SARIMA">
+            <div class="chart-title">
+              <h3>SARIMA</h3><span>Time series</span>
+            </div>
+            <canvas id="chart-sarima"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <!-- Combined comparison -->
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL COMPARISON</p>
+            <h2>Combined Forecast Comparison</h2>
+            <p class="muted">Actual weekly sales compared with all five model predictions.</p>
+          </div>
+        </div>
+        <div class="large-chart">
+          <canvas id="comparisonChart"></canvas>
+        </div>
+      </section>
+
+      <!-- Performance -->
+      <section class="panel" id="performance">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">MODEL EVALUATION</p>
+            <h2>Model Performance</h2>
+            <p class="muted">Lower error values indicate better predictive performance.</p>
+          </div>
+        </div>
+
+        <div class="metrics-layout">
+          <div class="large-chart">
+            <canvas id="metricChart"></canvas>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>MAE</th>
+                  <th>RMSE</th>
+                  <th>WMAE</th>
+                </tr>
+              </thead>
+              <tbody id="metricsTable">
+                <tr><td colspan="4">Loading metrics...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Prediction data -->
+      <section class="panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">VALIDATION DATA</p>
+            <h2>Prediction Details</h2>
+            <p class="muted">Actual and predicted sales for selected departments.</p>
+          </div>
+          <button class="secondary-button" id="downloadCSV">Export CSV ↓</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Actual Sales</th>
+                <th>Seasonal Naive</th>
+                <th>Random Forest</th>
+                <th>XGBoost</th>
+                <th>LSTM</th>
+                <th>SARIMA</th>
+              </tr>
+            </thead>
+            <tbody id="predictionTable">
+              <tr><td colspan="7">Apply selections to load predictions.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer>
+        Walmart Sales Forecasting & Demand Prediction · Academic project
+        <br>
+        Historical data: 5 February 2010 – 26 October 2012
+      </footer>
+    </main>
   </div>
 
   <script src="app.js"></script>
 </body>
 </html>
+
+<!-- MODEL ANALYSIS AND RECOMMENDATION -->
+<section class="panel" id="model-summary">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">AI MODEL INSIGHTS</p>
+      <h2>Model Analysis & Recommendation</h2>
+      <p class="muted">Evaluation-based insights from the validation results.</p>
+    </div>
+    <span class="recommended-badge">★ Recommended Model</span>
+  </div>
+
+  <div class="recommendation-card">
+    <div class="recommendation-top">
+      <div>
+        <span class="recommendation-label">BEST OVERALL MODEL BY PRIMARY METRIC</span>
+        <h2>SARIMA</h2>
+        <p>Seasonal Autoregressive Integrated Moving Average</p>
+      </div>
+      <div class="recommendation-icon">∿</div>
+    </div>
+
+    <div class="reason-grid">
+      <div class="reason-item">
+        <strong>28,633.07</strong>
+        <span>Lowest MAE</span>
+        <small>Lowest average absolute prediction error.</small>
+      </div>
+      <div class="reason-item">
+        <strong>29,130.27</strong>
+        <span>Lowest WMAE</span>
+        <small>Best performance on the project's primary evaluation metric.</small>
+      </div>
+      <div class="reason-item">
+        <strong>Seasonal</strong>
+        <span>Time-series approach</span>
+        <small>Uses temporal and seasonal structure in weekly sales.</small>
+      </div>
+    </div>
+
+    <div class="analysis-text">
+      <h3>Why SARIMA is recommended</h3>
+      <ul>
+        <li>SARIMA achieved the lowest MAE among the five evaluated models.</li>
+        <li>It also achieved the lowest WMAE, which is the primary metric used in this project.</li>
+        <li>Its time-series structure makes it suitable for analysing sequential weekly sales patterns and seasonality.</li>
+        <li>Based on the validation results, it is the most suitable primary model among the models tested.</li>
+      </ul>
+    </div>
+
+    <div class="secondary-insight">
+      <strong>Additional finding: Random Forest</strong>
+      <p>
+        Random Forest achieved the lowest RMSE of 68,866.77.
+        This indicates that it performed best under the RMSE metric,
+        which gives greater weight to larger prediction errors.
+      </p>
+    </div>
+
+    <p class="summary-disclaimer">
+      Results are based on the historical validation period (13 April 2012
+      to 26 October 2012). They do not establish future performance.
+    </p>
+  </div>
+</section>

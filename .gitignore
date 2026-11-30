@@ -7,3 +7,4 @@ data/*.csv
 __pycache__/
 .venv/
 .DS_Store
+backend/artifacts/sarima_department_models.joblib
